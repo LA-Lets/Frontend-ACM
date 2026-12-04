@@ -5,7 +5,7 @@ import { Eye, EyeOff, Moon, Sun } from 'lucide-react';
 import { useLoginMutation } from '../app/query/useAuthQueries';
 import { useThemeStore } from '../store/themeStorage';
 import { useAuthStore } from '../store/useAuthStore';
-import { ICON_STROKE } from '../utils/rbacHelpers';
+import { ICON_STROKE, extractErrorMessage } from '../utils/rbacHelpers';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -17,6 +17,7 @@ const Login = () => {
   const loginMutation = useLoginMutation();
 
   const [showPassword, setShowPassword] = useState(false);
+  const [serverError, setServerError] = useState('');
 
   const {
     register,
@@ -35,6 +36,7 @@ const Login = () => {
   }
 
   const onSubmit = async (values) => {
+    setServerError('');
     try {
       const response = await loginMutation.mutateAsync({
         email: values.email,
@@ -43,8 +45,8 @@ const Login = () => {
       if (response?.access_token) {
         navigate({ to: '/roles' });
       }
-    } catch {
-      // Handled by axiosClient response interceptor
+    } catch (err) {
+      setServerError(extractErrorMessage(err) || 'Invalid email or password.');
     }
   };
 
@@ -112,6 +114,20 @@ const Login = () => {
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+            {serverError ? (
+              <div
+                role="alert"
+                className="animate-view rounded-xl border p-3 text-xs sm:text-sm font-medium"
+                style={{
+                  backgroundColor: 'var(--status-danger-bg)',
+                  borderColor: 'var(--status-danger-border)',
+                  color: 'var(--status-danger)',
+                }}
+              >
+                {serverError}
+              </div>
+            ) : null}
+
             <div className="space-y-2">
               <label
                 htmlFor="login-email"

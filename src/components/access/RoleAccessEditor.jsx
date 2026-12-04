@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -89,7 +89,7 @@ const RoleAccessWorkspace = ({
   selectedRole,
   roles,
   filteredRoles,
-  roleSearchRegister,
+  roleSearchControl,
   roleQueryText,
   onClearRoleSearch,
   catalogPermissions,
@@ -110,7 +110,6 @@ const RoleAccessWorkspace = ({
   const [saveOutcome, setSaveOutcome] = useState(null);
 
   const {
-    register: registerFilter,
     control: filterControl,
     reset: resetFilters,
     setValue: setFilterValue,
@@ -204,7 +203,7 @@ const RoleAccessWorkspace = ({
     if (serviceFilter !== 'all' && p.service_id !== serviceFilter) {
       return false;
     }
-    if (grantFilter === 'granted' && !getEffectiveChecked(p.id)) {
+    if (grantFilter === 'granted' && !baselineSet.has(p.id)) {
       return false;
     }
     if (
@@ -437,12 +436,19 @@ const RoleAccessWorkspace = ({
                 style={{ color: 'var(--text-tertiary)' }}
                 aria-hidden="true"
               />
-              <input
-                id="rail-role-search"
-                type="search"
-                placeholder="Search roles..."
-                {...roleSearchRegister}
-                className="input-control w-full h-9 pl-8 pr-3 rounded-lg text-xs"
+              <Controller
+                name="roleQuery"
+                control={roleSearchControl}
+                render={({ field }) => (
+                  <input
+                    id="rail-role-search"
+                    type="search"
+                    placeholder="Search roles..."
+                    {...field}
+                    value={field.value ?? ''}
+                    className="input-control w-full h-9 pl-8 pr-3 rounded-lg text-xs"
+                  />
+                )}
               />
             </form>
           </div>
@@ -661,12 +667,19 @@ const RoleAccessWorkspace = ({
                   style={{ color: 'var(--text-tertiary)' }}
                   aria-hidden="true"
                 />
-                <input
-                  id="role-perm-search"
-                  type="search"
-                  placeholder="Search permissions..."
-                  {...registerFilter('query')}
-                  className="input-control w-full min-h-[44px] sm:h-9 pl-8 pr-3 rounded-xl text-[16px] sm:text-xs"
+                <Controller
+                  name="query"
+                  control={filterControl}
+                  render={({ field }) => (
+                    <input
+                      id="role-perm-search"
+                      type="search"
+                      placeholder="Search permissions..."
+                      {...field}
+                      value={field.value ?? ''}
+                      className="input-control w-full min-h-[44px] sm:h-9 pl-8 pr-3 rounded-xl text-[16px] sm:text-xs"
+                    />
+                  )}
                 />
               </div>
 
@@ -675,18 +688,25 @@ const RoleAccessWorkspace = ({
                   <label htmlFor="role-perm-service" className="sr-only">
                     Service
                   </label>
-                  <SelectControl
-                    id="role-perm-service"
-                    selectClassName="sm:h-9 sm:min-h-[36px] text-xs"
-                    {...registerFilter('serviceId')}
-                  >
-                    <option value="all">All Services</option>
-                    {serviceOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </SelectControl>
+                  <Controller
+                    name="serviceId"
+                    control={filterControl}
+                    render={({ field }) => (
+                      <SelectControl
+                        id="role-perm-service"
+                        selectClassName="sm:h-9 sm:min-h-[36px] text-xs"
+                        {...field}
+                        value={field.value ?? 'all'}
+                      >
+                        <option value="all">All Services</option>
+                        {serviceOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </SelectControl>
+                    )}
+                  />
                 </div>
 
                 <div
@@ -712,9 +732,8 @@ const RoleAccessWorkspace = ({
                             shouldDirty: true,
                           })
                         }
-                        className={`pressable h-7 px-2.5 rounded-lg text-xs font-medium cursor-pointer tabular-nums ${
-                          active ? 'btn-primary' : 'btn-ghost'
-                        }`}
+                        className={`pressable h-7 px-2.5 rounded-lg text-xs font-medium cursor-pointer tabular-nums ${active ? 'btn-primary' : 'btn-ghost'
+                          }`}
                       >
                         {item.label}
                       </button>
@@ -877,11 +896,11 @@ const RoleAccessWorkspace = ({
                   onAction={
                     hasActiveFilterCheck
                       ? () =>
-                          resetFilters({
-                            query: '',
-                            serviceId: 'all',
-                            grantFilter: 'all',
-                          })
+                        resetFilters({
+                          query: '',
+                          serviceId: 'all',
+                          grantFilter: 'all',
+                        })
                       : undefined
                   }
                 />
@@ -907,9 +926,8 @@ const RoleAccessWorkspace = ({
                             toggleServiceAccordion(service.id);
                           }
                         }}
-                        className={`sticky top-0 z-10 px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none ${
-                          groupIndex === 0 ? 'border-b' : 'border-y'
-                        }`}
+                        className={`sticky top-0 z-10 px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none ${groupIndex === 0 ? 'border-b' : 'border-y'
+                          }`}
                         style={{
                           backgroundColor: 'var(--bg-elevated)',
                           borderColor: 'var(--border-separator)',
@@ -1156,7 +1174,6 @@ export const RoleAccessEditor = ({
   selfRoleId = null,
 }) => {
   const {
-    register: registerRoleSearch,
     control: roleSearchControl,
     reset: resetRoleSearch,
   } = useForm({
@@ -1190,11 +1207,11 @@ export const RoleAccessEditor = ({
   const filteredRoles = !roleQuery
     ? roles
     : roles.filter(
-        (role) =>
-          (role.name || '').toLowerCase().includes(roleQuery) ||
-          (role.description || '').toLowerCase().includes(roleQuery) ||
-          (role.id || '').toLowerCase().includes(roleQuery),
-      );
+      (role) =>
+        (role.name || '').toLowerCase().includes(roleQuery) ||
+        (role.description || '').toLowerCase().includes(roleQuery) ||
+        (role.id || '').toLowerCase().includes(roleQuery),
+    );
 
   return (
     <RoleAccessWorkspace
@@ -1202,7 +1219,7 @@ export const RoleAccessEditor = ({
       selectedRole={selectedRole}
       roles={roles}
       filteredRoles={filteredRoles}
-      roleSearchRegister={registerRoleSearch('roleQuery')}
+      roleSearchControl={roleSearchControl}
       roleQueryText={roleQuery}
       onClearRoleSearch={() => resetRoleSearch({ roleQuery: '' })}
       catalogPermissions={permissions}

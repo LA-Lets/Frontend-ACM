@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Copy, Edit3, Plus, Search, Shield, Trash2 } from 'lucide-react';
 import {
   useDeleteRoleMutation,
@@ -63,7 +63,7 @@ export const RolesPage = () => {
     if (svc?.id) serviceById[svc.id] = svc;
   }
 
-  const { register, control, reset } = useForm({
+  const { control, reset } = useForm({
     defaultValues: {
       query: '',
     },
@@ -221,14 +221,23 @@ export const RolesPage = () => {
             style={{ color: 'var(--text-tertiary)' }}
             aria-hidden="true"
           />
-          <input
-            id={searchInputId}
-            type="search"
-            placeholder="Search by role name, description, or UUID..."
-            {...register('query', {
-              onChange: () => setPage(1),
-            })}
-            className="input-control w-full min-h-[44px] sm:h-10 pl-9 pr-3 rounded-xl text-[16px] sm:text-sm"
+          <Controller
+            name="query"
+            control={control}
+            render={({ field }) => (
+              <input
+                id={searchInputId}
+                type="search"
+                placeholder="Search by role name, description, or UUID..."
+                {...field}
+                value={field.value ?? ''}
+                onChange={(event) => {
+                  field.onChange(event);
+                  setPage(1);
+                }}
+                className="input-control w-full min-h-[44px] sm:h-10 pl-9 pr-3 rounded-xl text-[16px] sm:text-sm"
+              />
+            )}
           />
         </div>
 

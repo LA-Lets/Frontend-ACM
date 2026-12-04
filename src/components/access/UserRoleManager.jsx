@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import {
   ChevronDown,
   RefreshCw,
@@ -48,7 +48,7 @@ const UserDirectoryCard = ({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
 
-  const { register, control, reset, handleSubmit } = useForm({
+  const { control, reset, handleSubmit } = useForm({
     defaultValues: { userQuery: '' },
     mode: 'onTouched',
   });
@@ -74,11 +74,11 @@ const UserDirectoryCard = ({
   const filteredUsers = !normalizedQuery
     ? sortedUsers
     : sortedUsers.filter(
-        (u) =>
-          u.username?.toLowerCase().includes(normalizedQuery) ||
-          u.email?.toLowerCase().includes(normalizedQuery) ||
-          u.user_id?.toLowerCase().includes(normalizedQuery),
-      );
+      (u) =>
+        u.username?.toLowerCase().includes(normalizedQuery) ||
+        u.email?.toLowerCase().includes(normalizedQuery) ||
+        u.user_id?.toLowerCase().includes(normalizedQuery),
+    );
 
   const totalPages = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -162,23 +162,30 @@ const UserDirectoryCard = ({
               style={{ color: 'var(--text-tertiary)' }}
               aria-hidden="true"
             />
-            <input
-              id={searchInputId}
-              type="search"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder={
-                authUsersError
-                  ? 'Enter user UUID...'
-                  : 'Search by username, email, or UUID...'
-              }
-              {...register('userQuery', {
-                onChange: () => {
-                  if (manualError) setManualError('');
-                  setPage(1);
-                },
-              })}
-              className="input-control w-full min-h-[44px] sm:h-10 pl-9 pr-3 rounded-xl text-[16px] sm:text-sm"
+            <Controller
+              name="userQuery"
+              control={control}
+              render={({ field }) => (
+                <input
+                  id={searchInputId}
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder={
+                    authUsersError
+                      ? 'Enter user UUID...'
+                      : 'Search by username, email, or UUID...'
+                  }
+                  {...field}
+                  value={field.value ?? ''}
+                  onChange={(event) => {
+                    field.onChange(event);
+                    if (manualError) setManualError('');
+                    setPage(1);
+                  }}
+                  className="input-control w-full min-h-[44px] sm:h-10 pl-9 pr-3 rounded-xl text-[16px] sm:text-sm"
+                />
+              )}
             />
           </div>
 
@@ -393,9 +400,7 @@ const UserRoleAssignmentSection = ({
     : null;
 
   const {
-    register,
     control,
-    setValue,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
@@ -403,8 +408,6 @@ const UserRoleAssignmentSection = ({
     defaultValues: { roleId: '' },
     mode: 'onTouched',
   });
-
-  const watchedRoleId = useWatch({ control, name: 'roleId' }) || '';
 
   const inheritedList = Array.isArray(rolePermsQuery.data)
     ? rolePermsQuery.data
@@ -608,51 +611,46 @@ const UserRoleAssignmentSection = ({
               : 'Assign Active Role'}
           </label>
           <div className="flex flex-col sm:flex-row gap-3">
-            {roles.length > 15 ? (
-              <div className="flex-1 min-w-0">
-                <input
-                  type="hidden"
-                  {...register('roleId', {
-                    required: 'Select a role to assign',
-                  })}
-                />
-                <SearchableCombobox
-                  id="user-assign-role-select"
-                  options={roleComboOptions}
-                  value={watchedRoleId}
-                  hasError={Boolean(errors.roleId)}
-                  onChange={(nextId) =>
-                    setValue('roleId', nextId, {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    })
-                  }
-                  placeholder="Select an active role..."
-                  searchPlaceholder="Filter roles..."
-                />
-              </div>
-            ) : (
-              <SelectControl
-                id="user-assign-role-select"
-                className="flex-1"
-                aria-invalid={Boolean(errors.roleId)}
-                style={{
-                  borderColor: errors.roleId
-                    ? 'var(--status-danger-border)'
-                    : undefined,
-                }}
-                {...register('roleId', {
-                  required: 'Select a role to assign',
-                })}
-              >
-                <option value="">Select an active role...</option>
-                {roles.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </SelectControl>
-            )}
+            <Controller
+              name="roleId"
+              control={control}
+              rules={{ required: 'Select a role to assign' }}
+              render={({ field }) =>
+                roles.length > 15 ? (
+                  <div className="flex-1 min-w-0">
+                    <SearchableCombobox
+                      id="user-assign-role-select"
+                      options={roleComboOptions}
+                      value={field.value ?? ''}
+                      hasError={Boolean(errors.roleId)}
+                      onChange={(nextId) => field.onChange(nextId)}
+                      placeholder="Select an active role..."
+                      searchPlaceholder="Filter roles..."
+                    />
+                  </div>
+                ) : (
+                  <SelectControl
+                    id="user-assign-role-select"
+                    className="flex-1"
+                    aria-invalid={Boolean(errors.roleId)}
+                    style={{
+                      borderColor: errors.roleId
+                        ? 'var(--status-danger-border)'
+                        : undefined,
+                    }}
+                    {...field}
+                    value={field.value ?? ''}
+                  >
+                    <option value="">Select an active role...</option>
+                    {roles.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </SelectControl>
+                )
+              }
+            />
             <button
               type="submit"
               disabled={isSubmitting || assignMutation.isPending}
@@ -835,16 +833,15 @@ const UserRoleAssignmentSection = ({
         onConfirm={handleConfirmRemove}
         isPending={removeMutation.isPending}
         title="Remove User Role?"
-        description={`Remove the active role "${currentAssignedRole?.name || 'Active Role'}" from ${
-          userProfile?.email || activeUserId
-        }?`}
+        description={`Remove the active role "${currentAssignedRole?.name || 'Active Role'}" from ${userProfile?.email || activeUserId
+          }?`}
         consequences={[
           'This user will become unassigned immediately.',
           `All inherited permissions from "${currentAssignedRole?.name || 'Active Role'}" will be revoked.`,
           ...(isSelfTarget
             ? [
-                'This is your own signed-in account. Removing your role may lock you out of administrative screens.',
-              ]
+              'This is your own signed-in account. Removing your role may lock you out of administrative screens.',
+            ]
             : []),
         ]}
         cancelLabel="Keep Role"
@@ -858,9 +855,8 @@ const UserRoleAssignmentSection = ({
         onConfirm={() => performAssign(pendingSelfReplaceRoleId)}
         isPending={assignMutation.isPending}
         title="Replace Your Own Active Role?"
-        description={`Replace your current role with "${
-          rolesById[pendingSelfReplaceRoleId]?.name || 'selected role'
-        }"?`}
+        description={`Replace your current role with "${rolesById[pendingSelfReplaceRoleId]?.name || 'selected role'
+          }"?`}
         consequences={[
           'Your active session permissions will change immediately.',
           'If the new role does not grant access control permissions, you may lose access to this console.',
@@ -908,8 +904,8 @@ export const UserRoleManager = ({
 
   const isSelfTarget = Boolean(
     validAuthUserId &&
-      activeUserId &&
-      validAuthUserId.toLowerCase() === activeUserId.toLowerCase(),
+    activeUserId &&
+    validAuthUserId.toLowerCase() === activeUserId.toLowerCase(),
   );
 
   return (

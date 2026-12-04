@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import {
   Check,
   ChevronDown,
@@ -69,7 +69,7 @@ const PermissionsCatalogPage = () => {
     if (service?.id) serviceById[service.id] = service;
   }
 
-  const { register, control, reset, setValue } = useForm({
+  const { control, reset, setValue } = useForm({
     defaultValues: DEFAULT_FILTERS,
     mode: 'onTouched',
   });
@@ -258,12 +258,23 @@ const PermissionsCatalogPage = () => {
             style={{ color: 'var(--text-tertiary)' }}
             aria-hidden="true"
           />
-          <input
-            id="cat-search"
-            type="search"
-            placeholder="Search key, description, or service…"
-            {...register('query', { onChange: () => setPage(1) })}
-            className="input-control w-full min-h-[44px] sm:h-10 pl-9 pr-3 rounded-xl text-[16px] sm:text-sm"
+          <Controller
+            name="query"
+            control={control}
+            render={({ field }) => (
+              <input
+                id="cat-search"
+                type="search"
+                placeholder="Search key, description, or service…"
+                {...field}
+                value={field.value ?? ''}
+                onChange={(event) => {
+                  field.onChange(event);
+                  setPage(1);
+                }}
+                className="input-control w-full min-h-[44px] sm:h-10 pl-9 pr-3 rounded-xl text-[16px] sm:text-sm"
+              />
+            )}
           />
         </div>
 
@@ -272,17 +283,28 @@ const PermissionsCatalogPage = () => {
             <label htmlFor="cat-service" className="sr-only">
               Service
             </label>
-            <SelectControl
-              id="cat-service"
-              {...register('serviceId', { onChange: () => setPage(1) })}
-            >
-              <option value="all">All Services</option>
-              {serviceOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </SelectControl>
+            <Controller
+              name="serviceId"
+              control={control}
+              render={({ field }) => (
+                <SelectControl
+                  id="cat-service"
+                  {...field}
+                  value={field.value ?? 'all'}
+                  onChange={(event) => {
+                    field.onChange(event);
+                    setPage(1);
+                  }}
+                >
+                  <option value="all">All Services</option>
+                  {serviceOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </SelectControl>
+              )}
+            />
           </div>
 
           <SegmentedControl
