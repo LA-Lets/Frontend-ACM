@@ -5,6 +5,8 @@ import {
   loginUser,
   logoutUser,
   registerAuthUser,
+  resendAuthOtp,
+  verifyAuthEmail,
 } from '../apis/authApi';
 import { useAuthStore } from '../../store/useAuthStore';
 import { UUID_REGEX, decodeJwtPayload } from '../../utils/rbacHelpers';
@@ -46,10 +48,34 @@ export const useRegisterAuthUserMutation = () => {
       }),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: authKeys.users });
-      toast.success(`Registered ${variables.email.trim()}`);
+      toast.success(`Registered ${variables.email.trim()}. Enter OTP to verify.`);
     },
   });
 };
+
+export const useVerifyAuthEmailMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ email, otp }) =>
+      verifyAuthEmail({
+        email: email.trim(),
+        otp: otp.trim(),
+      }),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: authKeys.users });
+      toast.success(`Verified ${variables.email.trim()}`);
+    },
+  });
+};
+
+export const useResendAuthOtpMutation = () =>
+  useMutation({
+    mutationFn: ({ email }) => resendAuthOtp({ email: email.trim() }),
+    onSuccess: (_data, variables) => {
+      toast.success(`OTP resent to ${variables.email.trim()}`);
+    },
+  });
 
 export const useLoginMutation = () => {
   const setAuth = useAuthStore((state) => state.setAuth);

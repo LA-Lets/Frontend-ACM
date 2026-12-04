@@ -44,3 +44,23 @@ export const registerAuthUser = (payload) =>
   axiosClient.post('/auth/register', payload, {
     baseURL: AUTH_BASE_URL,
   });
+
+/**
+ * Verify a user's email with a 6-character OTP (POST /auth/verify-email).
+ * @param {{ email: string, otp: string }} payload
+ * @returns {Promise<Object>}
+ */
+export const verifyAuthEmail = (payload) =>
+  axiosClient.post('/auth/verify-email', payload, {
+    baseURL: AUTH_BASE_URL,
+  });
+
+/**
+ * Resend the verification OTP for an email address (POST /auth/resend-otp).
+ * @param {{ email: string }} payload
+ * @returns {Promise<Object>}
+ */
+export const resendAuthOtp = (payload) =>
+  axiosClient.post('/auth/resend-otp', payload, {
+    baseURL: AUTH_BASE_URL,
+  });
