@@ -1,11 +1,4 @@
-import axiosClient from './axiosClient';
-
-const DEFAULT_AUTH_BASE_URL = import.meta.env.DEV
-  ? ''
-  : 'https://auth-1-k5wy.onrender.com';
-
-const AUTH_BASE_URL =
-  import.meta.env.VITE_AUTH_BASE_URL || DEFAULT_AUTH_BASE_URL;
+import axiosClient, { AUTH_BASE_URL } from './axiosClient';
 
 export const loginUser = (payload) =>
   axiosClient.post('/auth/login', payload, {

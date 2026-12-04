@@ -2,19 +2,10 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useAuthStore } from '../../store/useAuthStore';
 
-const DEFAULT_API_BASE_URL = import.meta.env.DEV
-  ? ''
-  : 'https://access-control-ty60.onrender.com';
-
-const DEFAULT_AUTH_BASE_URL = import.meta.env.DEV
-  ? ''
-  : 'https://auth-1-k5wy.onrender.com';
-
-const AUTH_BASE_URL =
-  import.meta.env.VITE_AUTH_BASE_URL || DEFAULT_AUTH_BASE_URL;
+export const AUTH_BASE_URL = import.meta.env.VITE_AUTH_BASE_URL || '';
 
 const axiosClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL,
+  baseURL: import.meta.env.VITE_API_BASE_URL || '',
   timeout: 45000,
   withCredentials: true,
   headers: {

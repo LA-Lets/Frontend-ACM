@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/auth/:path*",
+      "destination": "https://auth-1-k5wy.onrender.com/auth/:path*"
+    },
+    {
+      "source": "/access-control/:path*",
+      "destination": "https://access-control-ty60.onrender.com/access-control/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
