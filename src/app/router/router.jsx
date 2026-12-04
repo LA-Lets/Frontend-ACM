@@ -16,17 +16,8 @@ const rootRoute = createRootRoute({
   },
   notFoundComponent: function NotFoundFallback() {
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-    const sessionMode = useAuthStore((state) => state.sessionMode);
-    const targetRoute = !isAuthenticated
-      ? '/'
-      : sessionMode === 'user_preview'
-        ? '/user'
-        : '/roles';
-    const targetLabel = !isAuthenticated
-      ? 'Back to Sign In'
-      : sessionMode === 'user_preview'
-        ? 'Back to User Panel'
-        : 'Back to Roles';
+    const targetRoute = !isAuthenticated ? '/' : '/roles';
+    const targetLabel = !isAuthenticated ? 'Back to Sign In' : 'Back to Roles';
 
     return (
       <div
@@ -72,9 +63,7 @@ const indexRoute = createRoute({
   beforeLoad: () => {
     const state = useAuthStore.getState();
     if (state.isAuthenticated) {
-      throw redirect({
-        to: state.sessionMode === 'user_preview' ? '/user' : '/roles',
-      });
+      throw redirect({ to: '/roles' });
     }
   },
 });

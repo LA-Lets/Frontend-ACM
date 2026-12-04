@@ -34,3 +34,13 @@ export const listAuthUsers = (options = {}) =>
     baseURL: AUTH_BASE_URL,
     skipErrorToast: Boolean(options?.skipErrorToast),
   });
+
+/**
+ * Register a new user via the Auth service (POST /auth/register).
+ * @param {{ full_name: string, email: string, password: string }} payload
+ * @returns {Promise<Object>}
+ */
+export const registerAuthUser = (payload) =>
+  axiosClient.post('/auth/register', payload, {
+    baseURL: AUTH_BASE_URL,
+  });

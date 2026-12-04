@@ -7,6 +7,7 @@ import {
   Shield,
   Sun,
   UserCheck,
+  UserPlus,
   X,
 } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -17,6 +18,7 @@ const navItems = [
   { to: '/roles', label: 'Roles & Creation', icon: Shield },
   { to: '/access', label: 'Users & Access', icon: UserCheck },
   { to: '/permissions', label: 'Permissions Catalog', icon: KeyRound },
+  { to: '/test-users', label: 'User Creation (Test)', icon: UserPlus },
 ];
 
 const SidebarContent = ({

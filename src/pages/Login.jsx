@@ -1,21 +1,17 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
-import { Eye, EyeOff, Moon, Shield, Sun } from 'lucide-react';
+import { Eye, EyeOff, Moon, Sun } from 'lucide-react';
 import { useLoginMutation } from '../app/query/useAuthQueries';
-import { StatusBadge } from '../components/ui/StatusBadge';
 import { useThemeStore } from '../store/themeStorage';
 import { useAuthStore } from '../store/useAuthStore';
 import { ICON_STROKE } from '../utils/rbacHelpers';
-import { USER_PREVIEW_PROFILES } from '../utils/userPreviewData';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Login = () => {
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const sessionMode = useAuthStore((state) => state.sessionMode);
-  const setUserPreview = useAuthStore((state) => state.setUserPreview);
   const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
   const loginMutation = useLoginMutation();
@@ -25,7 +21,6 @@ const Login = () => {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
@@ -36,12 +31,7 @@ const Login = () => {
   });
 
   if (isAuthenticated) {
-    return (
-      <Navigate
-        to={sessionMode === 'user_preview' ? '/user' : '/roles'}
-        replace
-      />
-    );
+    return <Navigate to="/roles" replace />;
   }
 
   const onSubmit = async (values) => {
@@ -58,11 +48,6 @@ const Login = () => {
     }
   };
 
-  const handleOpenUserPreview = (profileKey) => {
-    setUserPreview(profileKey);
-    navigate({ to: '/user' });
-  };
-
   const isLoading = isSubmitting || loginMutation.isPending;
 
   return (
@@ -73,58 +58,32 @@ const Login = () => {
         color: 'var(--text-primary)',
       }}
     >
-      <header
-        className="h-16 px-4 sm:px-6 lg:px-8 border-b flex items-center justify-between safe-top"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-separator)',
-        }}
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={
+          theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+        }
+        title={
+          theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+        }
+        className="fixed top-4 right-4 z-30 pressable btn-subtle inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl cursor-pointer"
+        style={{ boxShadow: 'var(--shadow-card)' }}
       >
-        <div className="flex items-center gap-3 min-w-0">
-          <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-            style={{
-              backgroundColor: 'var(--accent-primary)',
-              color: 'var(--accent-primary-fg)',
-            }}
-          >
-            <Shield
-              className="w-4 h-4 shrink-0"
-              strokeWidth={ICON_STROKE}
-              aria-hidden="true"
-            />
-          </div>
-          <span className="text-base font-semibold tracking-tight truncate">
-            Precision Access
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={
-            theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
-          }
-          title={
-            theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
-          }
-          className="pressable btn-subtle inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl cursor-pointer shrink-0"
-        >
-          {theme === 'dark' ? (
-            <Sun
-              className="w-5 h-5 shrink-0"
-              strokeWidth={ICON_STROKE}
-              aria-hidden="true"
-            />
-          ) : (
-            <Moon
-              className="w-5 h-5 shrink-0"
-              strokeWidth={ICON_STROKE}
-              aria-hidden="true"
-            />
-          )}
-        </button>
-      </header>
+        {theme === 'dark' ? (
+          <Sun
+            className="w-5 h-5 shrink-0"
+            strokeWidth={ICON_STROKE}
+            aria-hidden="true"
+          />
+        ) : (
+          <Moon
+            className="w-5 h-5 shrink-0"
+            strokeWidth={ICON_STROKE}
+            aria-hidden="true"
+          />
+        )}
+      </button>
 
       <main className="flex-1 flex items-center justify-center px-4 py-8">
         <section
@@ -136,14 +95,20 @@ const Login = () => {
             boxShadow: 'var(--shadow-card)',
           }}
         >
-          <div className="space-y-2">
-            <StatusBadge variant="accent">Administrator Sign In</StatusBadge>
+          <div className="text-center space-y-1.5">
             <h1
               id="login-heading"
-              className="text-2xl font-semibold leading-[1.25] tracking-tight pt-1"
+              className="text-3xl font-black tracking-tight select-none"
             >
-              Access Control Console
+              <span className="italic text-emerald-500">LETS</span>
+              <span style={{ color: 'var(--text-primary)' }}>ACM</span>
             </h1>
+            <p
+              className="text-sm"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              Welcome back! Please log in to your account.
+            </p>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
@@ -265,46 +230,6 @@ const Login = () => {
               {isLoading ? 'Signing In…' : 'Sign In'}
             </button>
           </form>
-
-          {/* Offline Testing Launcher for User-Oriented Panel (Zero Real API Requests) */}
-          <div
-            className="pt-4 border-t space-y-2.5"
-            style={{ borderColor: 'var(--border-separator)' }}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <p
-                className="text-xs font-medium"
-                style={{ color: 'var(--text-tertiary)' }}
-              >
-                User Panel UI Testing (Offline Preview)
-              </p>
-              <button
-                type="button"
-                onClick={() =>
-                  setValue('email', 'admin@company.com', {
-                    shouldDirty: true,
-                  })
-                }
-                className="text-xs underline cursor-pointer"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                Fill Admin Email
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {USER_PREVIEW_PROFILES.map((profile) => (
-                <button
-                  key={profile.key}
-                  type="button"
-                  title={`${profile.email} — ${profile.hint} (Offline UI Testing)`}
-                  onClick={() => handleOpenUserPreview(profile.key)}
-                  className="pressable btn-subtle h-9 px-3 rounded-lg text-xs font-medium cursor-pointer truncate"
-                >
-                  {profile.label}
-                </button>
-              ))}
-            </div>
-          </div>
         </section>
       </main>
     </div>

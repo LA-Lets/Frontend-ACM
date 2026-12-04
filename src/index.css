@@ -66,6 +66,14 @@
 :root.dark,
 [data-theme="dark"] {
   color-scheme: dark;
+
+  --bg-base: #0F1011;
+  --bg-surface: #191A1B;
+  --bg-elevated: #242529;
+  --bg-hover: #2D2E33;
+  --bg-glass: rgba(25, 26, 27, 0.84);
+  --border-separator: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.24);
 }
 
 [data-theme="light"] {

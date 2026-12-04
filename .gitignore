@@ -24,3 +24,6 @@ stable_old_ui/
 *.njsproj
 *.sln
 *.sw?
+
+# TestSprite failure artifacts
+.testsprite/

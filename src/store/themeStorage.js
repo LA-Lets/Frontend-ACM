@@ -16,7 +16,7 @@ const applyThemeClass = (theme) => {
 export const useThemeStore = create(
   persist(
     (set, get) => ({
-      theme: 'dark',
+      theme: 'light',
 
       toggleTheme: () => {
         const nextTheme = get().theme === 'dark' ? 'light' : 'dark';
@@ -33,7 +33,7 @@ export const useThemeStore = create(
       name: 'theme-storage',
       storage: createJSONStorage(() => localStorage),
       onRehydrateStorage: () => (state) => {
-        applyThemeClass(state?.theme || 'dark');
+        applyThemeClass(state?.theme || 'light');
       },
     },
   ),
@@ -42,10 +42,10 @@ export const useThemeStore = create(
 if (typeof window !== 'undefined') {
   try {
     const stored = JSON.parse(localStorage.getItem('theme-storage') || '{}');
-    const initialTheme = stored?.state?.theme || 'dark';
+    const initialTheme = stored?.state?.theme || 'light';
     applyThemeClass(initialTheme);
   } catch {
-    applyThemeClass('dark');
+    applyThemeClass('light');
   }
 }
 
