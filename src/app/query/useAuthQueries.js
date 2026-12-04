@@ -113,6 +113,7 @@ export const useLoginMutation = () => {
           email: resolvedEmail,
         },
         token,
+        data?.expires_in,
       );
 
       toast.success('Signed in successfully.');
