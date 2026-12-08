@@ -2,10 +2,19 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useAuthStore } from '../../store/useAuthStore';
 
-export const AUTH_BASE_URL = import.meta.env.VITE_AUTH_BASE_URL || '';
+export const AUTH_BASE_URL =
+  import.meta.env.VITE_AUTH_API_BASE_URL ||
+  import.meta.env.VITE_AUTH_BASE_URL ||
+  '';
+
+// Access Control (ACM) service base URL.
+export const ACM_BASE_URL =
+  import.meta.env.VITE_ACM_API_BASE_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  '';
 
 const axiosClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '',
+  baseURL: ACM_BASE_URL,
   timeout: 45000,
   withCredentials: true,
   headers: {

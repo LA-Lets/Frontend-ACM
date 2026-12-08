@@ -9,6 +9,10 @@
       "destination": "https://access-control-ty60.onrender.com/access-control/:path*"
     },
     {
+      "source": "/backend/:path*",
+      "destination": "https://130.210.27.43/backend/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

@@ -3,10 +3,10 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 
-const createProxyEntry = (target, rewriteCookies = false) => ({
+const createProxyEntry = (target, rewriteCookies = false, secure = true) => ({
   target,
   changeOrigin: true,
-  secure: true,
+  secure,
   ...(rewriteCookies
     ? {
         configure: (proxy) => {
@@ -28,7 +28,11 @@ const createProxyEntry = (target, rewriteCookies = false) => ({
     : {}),
 })
 
-const createProxyConfig = (authTarget, apiTarget) => ({
+const createProxyConfig = (authTarget, apiTarget, backendTarget) => ({
+  // New gateway: /backend/lets/{auth|acm|oms}/... is forwarded as-is.
+  ...(backendTarget
+    ? { '/backend': createProxyEntry(backendTarget, true, false) }
+    : {}),
   '/auth': createProxyEntry(authTarget, true),
   '/access-control': createProxyEntry(apiTarget, false),
 })
@@ -40,7 +44,8 @@ export default defineConfig(({ mode }) => {
     env.VITE_AUTH_PROXY_TARGET || 'https://auth-1-k5wy.onrender.com'
   const apiTarget =
     env.VITE_API_PROXY_TARGET || 'https://access-control-ty60.onrender.com'
-  const proxy = createProxyConfig(authTarget, apiTarget)
+  const backendTarget = env.VITE_BACKEND_PROXY_TARGET || ''
+  const proxy = createProxyConfig(authTarget, apiTarget, backendTarget)
 
   return {
     plugins: [
