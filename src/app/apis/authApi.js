@@ -29,31 +29,12 @@ export const listAuthUsers = (options = {}) =>
   });
 
 /**
- * Register a new user via the Auth service (POST /auth/register).
- * @param {{ full_name: string, email: string, password: string }} payload
- * @returns {Promise<Object>}
+ * Change the current user's password (POST /auth/reset-password).
+ * @param {{ current_password: string, new_password: string }} payload
+ * @returns {Promise<void>}
  */
-export const registerAuthUser = (payload) =>
-  axiosClient.post('/auth/register', payload, {
+export const resetPassword = (payload) =>
+  axiosClient.post('/auth/reset-password', payload, {
     baseURL: AUTH_BASE_URL,
   });
 
-/**
- * Verify a user's email with a 6-character OTP (POST /auth/verify-email).
- * @param {{ email: string, otp: string }} payload
- * @returns {Promise<Object>}
- */
-export const verifyAuthEmail = (payload) =>
-  axiosClient.post('/auth/verify-email', payload, {
-    baseURL: AUTH_BASE_URL,
-  });
-
-/**
- * Resend the verification OTP for an email address (POST /auth/resend-otp).
- * @param {{ email: string }} payload
- * @returns {Promise<Object>}
- */
-export const resendAuthOtp = (payload) =>
-  axiosClient.post('/auth/resend-otp', payload, {
-    baseURL: AUTH_BASE_URL,
-  });

@@ -1,31 +1,25 @@
 import { useEffect } from 'react';
-import { Link, useLocation, useNavigate } from '@tanstack/react-router';
+import { Link, useLocation } from '@tanstack/react-router';
 import {
   KeyRound,
-  LogOut,
-  Moon,
+  Server,
+  Settings,
   Shield,
-  Sun,
   UserCheck,
-  UserPlus,
   X,
 } from 'lucide-react';
-import { useAuthStore } from '../../store/useAuthStore';
-import { useThemeStore } from '../../store/themeStorage';
 import { ICON_STROKE } from '../../utils/rbacHelpers';
 
 const navItems = [
   { to: '/roles', label: 'Roles & Creation', icon: Shield },
   { to: '/access', label: 'Users & Access', icon: UserCheck },
   { to: '/permissions', label: 'Permissions Catalog', icon: KeyRound },
-  { to: '/test-users', label: 'User Creation (Test)', icon: UserPlus },
+  { to: '/services', label: 'Services & Sync', icon: Server },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 const SidebarContent = ({
   pathname,
-  theme,
-  toggleTheme,
-  onLogout,
   onLinkClick,
   showClose,
   onClose,
@@ -38,35 +32,13 @@ const SidebarContent = ({
       <Link
         to="/roles"
         onClick={onLinkClick}
-        className="flex items-center gap-3 text-left min-w-0"
+        aria-label="LETSACM Home"
+        className="flex items-center min-w-0"
       >
-        <div
-          className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-          style={{
-            backgroundColor: 'var(--accent-primary)',
-            color: 'var(--accent-primary-fg)',
-          }}
-        >
-          <Shield
-            className="w-4 h-4 shrink-0"
-            strokeWidth={ICON_STROKE}
-            aria-hidden="true"
-          />
-        </div>
-        <div className="min-w-0">
-          <p
-            className="text-sm font-semibold leading-4 tracking-tight truncate"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            Access Control
-          </p>
-          <p
-            className="text-xs mt-1 truncate"
-            style={{ color: 'var(--text-tertiary)' }}
-          >
-            RBAC Console
-          </p>
-        </div>
+        <span className="text-2xl font-black tracking-tight select-none leading-none">
+          <span className="italic text-emerald-500">LETS</span>
+          <span style={{ color: 'var(--text-primary)' }}>ACM</span>
+        </span>
       </Link>
 
       {showClose ? (
@@ -129,56 +101,11 @@ const SidebarContent = ({
         );
       })}
     </nav>
-
-    <div
-      className="p-3 space-y-2 border-t shrink-0"
-      style={{ borderColor: 'var(--border-separator)' }}
-    >
-      <button
-        type="button"
-        onClick={toggleTheme}
-        className="pressable btn-subtle w-full flex items-center gap-3 px-3 min-h-[44px] sm:h-10 rounded-xl text-sm font-medium cursor-pointer"
-      >
-        {theme === 'dark' ? (
-          <Sun
-            className="w-5 h-5 shrink-0"
-            strokeWidth={ICON_STROKE}
-            aria-hidden="true"
-          />
-        ) : (
-          <Moon
-            className="w-5 h-5 shrink-0"
-            strokeWidth={ICON_STROKE}
-            aria-hidden="true"
-          />
-        )}
-        <span className="truncate">
-          {theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-        </span>
-      </button>
-
-      <button
-        type="button"
-        onClick={onLogout}
-        className="pressable btn-danger w-full flex items-center gap-3 px-3 min-h-[44px] sm:h-10 rounded-xl text-sm font-medium cursor-pointer"
-      >
-        <LogOut
-          className="w-5 h-5 shrink-0"
-          strokeWidth={ICON_STROKE}
-          aria-hidden="true"
-        />
-        <span className="truncate">Sign Out</span>
-      </button>
-    </div>
   </div>
 );
 
 const AdminSidebar = ({ isOpen = false, onClose = () => {} }) => {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
-  const logout = useAuthStore((state) => state.logout);
-  const theme = useThemeStore((state) => state.theme);
-  const toggleTheme = useThemeStore((state) => state.toggleTheme);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -193,12 +120,6 @@ const AdminSidebar = ({ isOpen = false, onClose = () => {} }) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  const handleLogout = () => {
-    logout();
-    onClose();
-    navigate({ to: '/' });
-  };
-
   return (
     <>
       <aside
@@ -211,9 +132,6 @@ const AdminSidebar = ({ isOpen = false, onClose = () => {} }) => {
       >
         <SidebarContent
           pathname={pathname}
-          theme={theme}
-          toggleTheme={toggleTheme}
-          onLogout={handleLogout}
           onLinkClick={undefined}
           showClose={false}
           onClose={onClose}
@@ -243,9 +161,6 @@ const AdminSidebar = ({ isOpen = false, onClose = () => {} }) => {
         >
           <SidebarContent
             pathname={pathname}
-            theme={theme}
-            toggleTheme={toggleTheme}
-            onLogout={handleLogout}
             onLinkClick={onClose}
             showClose
             onClose={onClose}

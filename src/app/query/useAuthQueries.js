@@ -1,12 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import {
   listAuthUsers,
   loginUser,
   logoutUser,
-  registerAuthUser,
-  resendAuthOtp,
-  verifyAuthEmail,
+  resetPassword,
 } from '../apis/authApi';
 import { useAuthStore } from '../../store/useAuthStore';
 import { UUID_REGEX, decodeJwtPayload } from '../../utils/rbacHelpers';
@@ -35,47 +33,6 @@ export const useAuthUsersQuery = (options = {}) => {
     enabled: options?.enabled ?? true,
   });
 };
-
-export const useRegisterAuthUserMutation = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ full_name, email, password }) =>
-      registerAuthUser({
-        full_name: full_name.trim(),
-        email: email.trim(),
-        password,
-      }),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: authKeys.users });
-      toast.success(`Registered ${variables.email.trim()}. Enter OTP to verify.`);
-    },
-  });
-};
-
-export const useVerifyAuthEmailMutation = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ email, otp }) =>
-      verifyAuthEmail({
-        email: email.trim(),
-        otp: otp.trim(),
-      }),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: authKeys.users });
-      toast.success(`Verified ${variables.email.trim()}`);
-    },
-  });
-};
-
-export const useResendAuthOtpMutation = () =>
-  useMutation({
-    mutationFn: ({ email }) => resendAuthOtp({ email: email.trim() }),
-    onSuccess: (_data, variables) => {
-      toast.success(`OTP resent to ${variables.email.trim()}`);
-    },
-  });
 
 export const useLoginMutation = () => {
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -131,3 +88,15 @@ export const useLogoutMutation = () => {
     },
   });
 };
+
+export const useResetPasswordMutation = () =>
+  useMutation({
+    mutationFn: ({ current_password, new_password }) =>
+      resetPassword({
+        current_password,
+        new_password,
+      }),
+    onSuccess: () => {
+      toast.success('Password updated successfully.');
+    },
+  });

@@ -34,13 +34,6 @@ export const ACM_PERMISSIONS = {
 };
 
 /**
- * Validate whether a value matches standard UUID format.
- * @param {string|null|undefined} value
- * @returns {boolean}
- */
-export const isValidUuid = (value) => UUID_REGEX.test(String(value || '').trim());
-
-/**
  * Truncate a UUID cleanly to 8...4 characters for compact display.
  * @param {string|null|undefined} uuid
  * @returns {string}

@@ -2,31 +2,11 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { ICON_STROKE } from '../../utils/rbacHelpers';
 
-const ICON_BADGE_STYLES = {
-  neutral: {
-    bg: 'var(--bg-elevated)',
-    border: 'var(--border-separator)',
-    color: 'var(--text-primary)',
-  },
-  accent: {
-    bg: 'var(--accent-soft)',
-    border: 'var(--border-strong)',
-    color: 'var(--text-primary)',
-  },
-  danger: {
-    bg: 'var(--status-danger-bg)',
-    border: 'var(--status-danger-border)',
-    color: 'var(--status-danger)',
-  },
-};
-
 export const ResponsiveModal = ({
   open,
   onClose,
   title,
   subtitle,
-  icon: HeaderIcon,
-  iconVariant = 'neutral',
   children,
   footer,
   maxWidth = '600px',
@@ -77,8 +57,6 @@ export const ResponsiveModal = ({
     onClose?.();
   };
 
-  const iconStyle = ICON_BADGE_STYLES[iconVariant] || ICON_BADGE_STYLES.neutral;
-
   return (
     <div
       data-open={open ? 'true' : 'false'}
@@ -122,41 +100,22 @@ export const ResponsiveModal = ({
             boxShadow: isScrolled ? 'var(--shadow-card)' : 'none',
           }}
         >
-          <div className="flex items-start gap-3 min-w-0">
-            {HeaderIcon ? (
-              <div
-                className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 mt-0.5"
-                style={{
-                  backgroundColor: iconStyle.bg,
-                  borderColor: iconStyle.border,
-                  color: iconStyle.color,
-                }}
+          <div className="min-w-0">
+            <h2
+              id={titleId}
+              className="text-lg font-semibold leading-[1.3] tracking-tight wrap-anywhere"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {title}
+            </h2>
+            {subtitle ? (
+              <p
+                className="text-sm leading-normal mt-1 max-w-[60ch]"
+                style={{ color: 'var(--text-secondary)' }}
               >
-                <HeaderIcon
-                  className="w-4 h-4 shrink-0"
-                  strokeWidth={ICON_STROKE}
-                  aria-hidden="true"
-                />
-              </div>
+                {subtitle}
+              </p>
             ) : null}
-
-            <div className="min-w-0">
-              <h2
-                id={titleId}
-                className="text-lg font-semibold leading-[1.3] tracking-tight wrap-anywhere"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                {title}
-              </h2>
-              {subtitle ? (
-                <p
-                  className="text-sm leading-normal mt-1 max-w-[60ch]"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  {subtitle}
-                </p>
-              ) : null}
-            </div>
           </div>
 
           <button

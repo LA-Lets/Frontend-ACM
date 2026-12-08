@@ -1,9 +1,10 @@
 import { createRoute, redirect } from '@tanstack/react-router';
 import AdminLayout from '../../layouts/AdminLayout';
 import AccessManagementPage from '../../pages/access/AccessManagementPage';
-import TestUserCreationPage from '../../pages/admin/TestUserCreationPage';
 import PermissionsCatalogPage from '../../pages/permissions/PermissionsCatalogPage';
 import RolesPage from '../../pages/roles/RolesPage';
+import ServicesPage from '../../pages/services/ServicesPage';
+import SettingsPage from '../../pages/settings/SettingsPage';
 import { useAuthStore } from '../../store/useAuthStore';
 
 export const createAccessControlRoutes = (rootRoute) => {
@@ -42,10 +43,16 @@ export const createAccessControlRoutes = (rootRoute) => {
     component: PermissionsCatalogPage,
   });
 
-  const testUsersRoute = createRoute({
+  const servicesRoute = createRoute({
     getParentRoute: () => adminLayoutRoute,
-    path: '/test-users',
-    component: TestUserCreationPage,
+    path: '/services',
+    component: ServicesPage,
+  });
+
+  const settingsRoute = createRoute({
+    getParentRoute: () => adminLayoutRoute,
+    path: '/settings',
+    component: SettingsPage,
   });
 
   return [
@@ -53,7 +60,8 @@ export const createAccessControlRoutes = (rootRoute) => {
       rolesRoute,
       accessRoute,
       permissionsRoute,
-      testUsersRoute,
+      servicesRoute,
+      settingsRoute,
     ]),
   ];
 };

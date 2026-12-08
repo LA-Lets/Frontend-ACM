@@ -7,6 +7,7 @@ import {
   KeyRound,
   Search,
   Shield,
+  UserCheck,
   X,
 } from 'lucide-react';
 import {
@@ -490,18 +491,6 @@ const RoleAccessWorkspace = ({
                         >
                           {role.name}
                         </span>
-                        {isSelf ? (
-                          <span
-                            className="text-[10px] font-medium px-1.5 py-0.5 rounded-md border shrink-0"
-                            style={{
-                              backgroundColor: 'var(--status-warning-bg)',
-                              borderColor: 'var(--status-warning-border)',
-                              color: 'var(--status-warning)',
-                            }}
-                          >
-                            Yours
-                          </span>
-                        ) : null}
                       </div>
                       {role.description ? (
                         <p
@@ -513,14 +502,21 @@ const RoleAccessWorkspace = ({
                       ) : null}
                     </div>
 
-                    {isSelected ? (
+                    {isSelf ? (
                       <span
-                        className="text-xs tabular-nums font-medium shrink-0"
-                        style={{ color: 'var(--text-secondary)' }}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0"
+                        style={{
+                          backgroundColor: 'var(--bg-elevated)',
+                          borderColor: 'var(--border-strong)',
+                          color: 'var(--text-primary)',
+                        }}
                       >
-                        {rolePermsQuery.isLoading
-                          ? '…'
-                          : `${baselineSet.size} grants`}
+                        <UserCheck
+                          className="w-3 h-3 shrink-0"
+                          strokeWidth={ICON_STROKE}
+                          aria-hidden="true"
+                        />
+                        <span>Your Role</span>
                       </span>
                     ) : null}
                   </button>
@@ -547,18 +543,17 @@ const RoleAccessWorkspace = ({
                   >
                     {pendingCount} staged
                   </span>
-                  <div className="flex items-center gap-1.5 tabular-nums">
+                  <span
+                    className="flex items-center gap-2 tabular-nums font-medium"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
                     {stagedAddIds.length > 0 ? (
-                      <StatusBadge variant="success">
-                        +{stagedAddIds.length} Grant
-                      </StatusBadge>
+                      <span>+{stagedAddIds.length}</span>
                     ) : null}
                     {stagedRemoveIds.length > 0 ? (
-                      <StatusBadge variant="danger">
-                        -{stagedRemoveIds.length} Revoke
-                      </StatusBadge>
+                      <span>-{stagedRemoveIds.length}</span>
                     ) : null}
-                  </div>
+                  </span>
                 </div>
                 <div className="space-y-1.5">
                   <button
@@ -583,7 +578,7 @@ const RoleAccessWorkspace = ({
               </>
             ) : (
               <div
-                className="flex items-center justify-between gap-2 text-xs"
+                className="flex items-center gap-2 text-xs"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 <span className="inline-flex items-center gap-1.5 min-w-0">
@@ -594,12 +589,6 @@ const RoleAccessWorkspace = ({
                     aria-hidden="true"
                   />
                   <span className="truncate">All changes saved</span>
-                </span>
-                <span
-                  className="tabular-nums shrink-0"
-                  style={{ color: 'var(--text-tertiary)' }}
-                >
-                  {rolePermsQuery.isLoading ? '…' : `${baselineSet.size} grants`}
                 </span>
               </div>
             )}
@@ -630,11 +619,6 @@ const RoleAccessWorkspace = ({
                 >
                   {selectedRole.name}
                 </h2>
-                {isOwnActiveRole ? (
-                  <StatusBadge variant="warning" icon={AlertTriangle}>
-                    Your Active Role
-                  </StatusBadge>
-                ) : null}
                 {pendingCount > 0 ? (
                   <StatusBadge variant="accent">
                     <span className="tabular-nums">{pendingCount}</span> Staged
@@ -645,10 +629,15 @@ const RoleAccessWorkspace = ({
               <span
                 className="text-xs tabular-nums shrink-0"
                 style={{ color: 'var(--text-tertiary)' }}
+                aria-label={
+                  rolePermsQuery.isLoading
+                    ? 'Loading permissions count'
+                    : `${baselineSet.size} of ${mergedPermissions.length} permissions granted`
+                }
               >
                 {rolePermsQuery.isLoading
-                  ? 'Loading…'
-                  : `${baselineSet.size} baseline grants`}
+                  ? '…'
+                  : `${baselineSet.size}/${mergedPermissions.length}`}
               </span>
             </div>
 
@@ -948,16 +937,6 @@ const RoleAccessWorkspace = ({
                           >
                             {service.name}
                           </h3>
-                          <span
-                            className="text-[11px] font-mono-code px-1.5 py-0.5 rounded-md border"
-                            style={{
-                              backgroundColor: 'var(--bg-surface)',
-                              borderColor: 'var(--border-separator)',
-                              color: 'var(--text-tertiary)',
-                            }}
-                          >
-                            {service.identifier}
-                          </span>
                           <span
                             className="text-xs tabular-nums"
                             style={{ color: 'var(--text-tertiary)' }}

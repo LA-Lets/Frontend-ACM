@@ -41,9 +41,15 @@ export const useRegisterServiceMutation = () => {
 
   return useMutation({
     mutationFn: (payload) => registerService(payload),
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: serviceKeys.all });
-      toast.success('Service registered successfully.');
+      queryClient.invalidateQueries({ queryKey: ['permissions'] });
+      queryClient.invalidateQueries({ queryKey: ['roles'] });
+      toast.success(
+        data?.name
+          ? `Service "${data.name}" saved successfully.`
+          : 'Service registered successfully.',
+      );
     },
   });
 };
@@ -73,6 +79,15 @@ export const useSetServiceActiveMutation = () => {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: serviceKeys.all });
       queryClient.invalidateQueries({ queryKey: ['permissions'] });
+      queryClient.invalidateQueries({ queryKey: ['roles'] });
+      if (variables?.serviceId) {
+        queryClient.invalidateQueries({
+          queryKey: serviceKeys.detail(variables.serviceId),
+        });
+        queryClient.invalidateQueries({
+          queryKey: ['services', variables.serviceId, 'permissions'],
+        });
+      }
       toast.success(
         variables?.active
           ? 'Service activated successfully.'
@@ -94,15 +109,20 @@ export const useSynchronizeServiceMutation = () => {
 
   return useMutation({
     mutationFn: (serviceId) => synchronizeService(serviceId),
-    onSuccess: (_data, serviceId) => {
+    onSuccess: (data, serviceId) => {
       queryClient.invalidateQueries({ queryKey: serviceKeys.all });
       queryClient.invalidateQueries({ queryKey: ['permissions'] });
+      queryClient.invalidateQueries({ queryKey: ['roles'] });
       if (serviceId) {
         queryClient.invalidateQueries({
           queryKey: ['services', serviceId, 'permissions'],
         });
       }
-      toast.success('Service permissions synchronized.');
+      const syncedList = Array.isArray(data) ? data : [];
+      const activeCount = syncedList.filter((p) => p?.is_active !== false).length;
+      toast.success(
+        `Synchronized ${syncedList.length} permission${syncedList.length === 1 ? '' : 's'} (${activeCount} active).`,
+      );
     },
   });
 };

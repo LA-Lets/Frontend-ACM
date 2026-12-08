@@ -34,30 +34,29 @@ export const PaginationBar = ({
       <div className="flex items-center gap-3 flex-wrap">
         <span
           className="text-xs tabular-nums"
+          aria-label={`Showing ${startIndex} to ${endIndex} of ${totalItems} ${itemLabel}`}
           style={{ color: 'var(--text-secondary)' }}
         >
-          Showing{' '}
           <strong className="font-semibold" style={{ color: 'var(--text-primary)' }}>
             {startIndex}–{endIndex}
           </strong>{' '}
           of{' '}
           <strong className="font-semibold" style={{ color: 'var(--text-primary)' }}>
             {totalItems}
-          </strong>{' '}
-          {itemLabel}
+          </strong>
         </span>
 
         {typeof onPageSizeChange === 'function' ? (
-          <div className="w-[104px]">
+          <div className="w-[84px]">
             <SelectControl
               aria-label="Rows per page"
               value={String(pageSize)}
-              selectClassName="sm:h-8 min-h-[36px] text-xs py-0"
+              selectClassName="sm:h-8 min-h-[36px] text-xs py-0 pl-3 pr-9"
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
             >
               {pageSizes.map((size) => (
                 <option key={size} value={size}>
-                  {size} / page
+                  {size}
                 </option>
               ))}
             </SelectControl>
@@ -83,9 +82,10 @@ export const PaginationBar = ({
 
         <span
           className="text-xs font-medium tabular-nums px-2"
+          aria-label={`Page ${currentPage} of ${totalPages}`}
           style={{ color: 'var(--text-secondary)' }}
         >
-          Page {currentPage} of {totalPages}
+          {currentPage} / {totalPages}
         </span>
 
         <button

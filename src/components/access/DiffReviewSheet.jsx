@@ -6,7 +6,6 @@ import {
   shortUuid,
 } from '../../utils/rbacHelpers';
 import { ResponsiveModal } from '../ui/ResponsiveModal';
-import { StatusBadge } from '../ui/StatusBadge';
 
 const DIFF_SLICE_STEP = 25;
 
@@ -84,21 +83,6 @@ export const DiffReviewSheet = ({
       }
     >
       <div className="space-y-4">
-        {totalChanges > 0 ? (
-          <div className="flex items-center gap-2 flex-wrap">
-            {addedPermissions.length > 0 ? (
-              <StatusBadge variant="success">
-                +{addedPermissions.length} Grant
-              </StatusBadge>
-            ) : null}
-            {removedPermissions.length > 0 ? (
-              <StatusBadge variant="danger">
-                -{removedPermissions.length} Revoke
-              </StatusBadge>
-            ) : null}
-          </div>
-        ) : null}
-
         {isOwnActiveRole ? (
           <div
             className="p-4 rounded-xl border space-y-3 text-sm leading-normal transition-colors duration-150"
@@ -122,13 +106,6 @@ export const DiffReviewSheet = ({
                   style={{ color: 'var(--text-primary)' }}
                 >
                   You are modifying your own active role
-                </p>
-                <p
-                  className="mt-1 text-xs"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  Removing access control permissions from your assigned role may
-                  immediately restrict your access to this console.
                 </p>
               </div>
             </div>
@@ -188,7 +165,7 @@ export const DiffReviewSheet = ({
                     return (
                       <div
                         key={p.id}
-                        className="p-3.5 sm:p-4 flex items-start justify-between gap-3 row-contain"
+                        className="p-3.5 sm:p-4 row-contain"
                       >
                         <div className="min-w-0">
                           <span className="text-sm font-semibold font-mono-code wrap-anywhere">
@@ -207,7 +184,6 @@ export const DiffReviewSheet = ({
                             {svc?.name || shortUuid(p.service_id)}
                           </p>
                         </div>
-                        <StatusBadge variant="success">+ Grant</StatusBadge>
                       </div>
                     );
                   })}
@@ -273,7 +249,7 @@ export const DiffReviewSheet = ({
                     return (
                       <div
                         key={p.id}
-                        className="p-3.5 sm:p-4 flex items-start justify-between gap-3 row-contain"
+                        className="p-3.5 sm:p-4 row-contain"
                       >
                         <div className="min-w-0">
                           <span className="text-sm font-semibold font-mono-code wrap-anywhere">
@@ -292,7 +268,6 @@ export const DiffReviewSheet = ({
                             {svc?.name || shortUuid(p.service_id)}
                           </p>
                         </div>
-                        <StatusBadge variant="danger">- Revoke</StatusBadge>
                       </div>
                     );
                   })}

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import {
   Check,
   ChevronDown,
   Copy,
   KeyRound,
-  Lock,
   RefreshCw,
   Search,
+  Server,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { usePermissionsQuery } from '../../app/query/usePermissionsQueries';
@@ -210,31 +211,39 @@ const PermissionsCatalogPage = () => {
       <PageHeader
         title="Available Permissions Catalog"
         badge={
-          <div className="flex items-center gap-2 flex-wrap">
-            <StatusBadge variant="neutral" icon={Lock}>
-              Read-Only
+          isServicesRestricted ? (
+            <StatusBadge variant="warning">
+              Service names restricted
             </StatusBadge>
-            {isServicesRestricted ? (
-              <StatusBadge variant="warning">
-                Service names restricted
-              </StatusBadge>
-            ) : null}
-          </div>
+          ) : null
         }
         action={
-          <button
-            type="button"
-            disabled={permissionsQuery.isFetching}
-            onClick={handleRefresh}
-            className="pressable btn-secondary inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] sm:h-10 px-4 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`w-4 h-4 shrink-0 ${permissionsQuery.isFetching ? 'animate-spin' : ''}`}
-              strokeWidth={ICON_STROKE}
-              aria-hidden="true"
-            />
-            <span>Refresh</span>
-          </button>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+            <Link
+              to="/services"
+              className="pressable btn-secondary inline-flex items-center justify-center gap-2 min-h-[44px] sm:h-10 px-4 rounded-xl text-sm font-semibold"
+            >
+              <Server
+                className="w-4 h-4 shrink-0"
+                strokeWidth={ICON_STROKE}
+                aria-hidden="true"
+              />
+              <span>Manage Services</span>
+            </Link>
+            <button
+              type="button"
+              disabled={permissionsQuery.isFetching}
+              onClick={handleRefresh}
+              className="pressable btn-secondary inline-flex items-center justify-center gap-2 min-h-[44px] sm:h-10 px-4 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`w-4 h-4 shrink-0 ${permissionsQuery.isFetching ? 'animate-spin' : ''}`}
+                strokeWidth={ICON_STROKE}
+                aria-hidden="true"
+              />
+              <span>Refresh</span>
+            </button>
+          </div>
         }
       />
 
@@ -381,13 +390,7 @@ const PermissionsCatalogPage = () => {
             }}
           >
             <div className="overflow-x-auto">
-              <table className="w-full table-fixed border-collapse text-left">
-                <colgroup>
-                  <col className="w-[22%]" />
-                  <col className="w-[54%]" />
-                  <col className="w-[116px]" />
-                  <col className="w-[108px]" />
-                </colgroup>
+              <table className="w-full border-collapse text-left">
                 <thead>
                   <tr
                     className="border-b sticky top-0 z-10"
@@ -397,7 +400,7 @@ const PermissionsCatalogPage = () => {
                     }}
                   >
                     <th
-                      className="py-3 px-4 text-xs font-medium"
+                      className="py-3 px-4 text-xs font-medium w-[24%] min-w-[180px]"
                       style={{ color: 'var(--text-secondary)' }}
                     >
                       Service
@@ -409,13 +412,7 @@ const PermissionsCatalogPage = () => {
                       Canonical Key &amp; Description
                     </th>
                     <th
-                      className="py-3 px-4 text-xs font-medium"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      Status
-                    </th>
-                    <th
-                      className="py-3 px-4 text-xs font-medium text-right"
+                      className="py-3 px-4 text-xs font-medium text-right w-[108px] whitespace-nowrap"
                       style={{ color: 'var(--text-secondary)' }}
                     >
                       Inspect
@@ -492,29 +489,21 @@ const PermissionsCatalogPage = () => {
                             </p>
                           </div>
                         </td>
-                        <td className="py-3 px-4 align-middle whitespace-nowrap">
-                          <StatusBadge
-                            variant={
-                              perm.is_active !== false ? 'success' : 'danger'
-                            }
-                            dot
-                          >
-                            {perm.is_active !== false ? 'Active' : 'Inactive'}
-                          </StatusBadge>
-                        </td>
                         <td className="py-3 px-4 text-right align-middle whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setInspectorState({
-                                open: true,
-                                permissionId: perm.id,
-                              })
-                            }
-                            className="pressable btn-secondary h-8 px-3 rounded-lg text-xs font-medium cursor-pointer"
-                          >
-                            Inspect
-                          </button>
+                          <div className="inline-flex items-center justify-end">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setInspectorState({
+                                  open: true,
+                                  permissionId: perm.id,
+                                })
+                              }
+                              className="pressable btn-secondary inline-flex items-center justify-center h-8 px-3 rounded-lg text-xs font-medium cursor-pointer"
+                            >
+                              Inspect
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );

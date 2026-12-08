@@ -13,9 +13,8 @@ export const MetricCard = ({
       type={isClickable ? 'button' : undefined}
       onClick={isClickable ? onClick : undefined}
       aria-pressed={isClickable ? active : undefined}
-      className={`rounded-2xl border p-4 text-left min-w-0 ${
-        isClickable ? 'pressable card-clickable cursor-pointer' : ''
-      }`}
+      className={`rounded-2xl border p-4 text-left min-w-0 ${isClickable ? 'pressable card-clickable cursor-pointer' : ''
+        }`}
       style={{
         backgroundColor: active ? 'var(--bg-elevated)' : 'var(--bg-surface)',
         borderColor: active
