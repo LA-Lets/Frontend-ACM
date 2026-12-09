@@ -1,19 +1,11 @@
 {
   "rewrites": [
     {
-      "source": "/auth/:path*",
-      "destination": "https://auth-1-k5wy.onrender.com/auth/:path*"
-    },
-    {
-      "source": "/access-control/:path*",
-      "destination": "https://access-control-ty60.onrender.com/access-control/:path*"
-    },
-    {
       "source": "/backend/:path*",
-      "destination": "https://130.210.27.43/backend/:path*"
+      "destination": "/api/backend?__proxy_path=:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]
